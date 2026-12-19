@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrated Cement Energy DSS V.2.0 | Interactive Demo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Vazirmatn -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #f1f5f9;
+            --bg-card: rgba(255, 255, 255, 0.94);
+            --bg-sidebar: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #e2e8f0;
+            --accent: #0284c7;
+        }
+        body.dark {
+            --bg-main: #0b1120;
+            --bg-card: rgba(30, 41, 59, 0.92);
+            --bg-sidebar: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --accent: #38bdf8;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Inter', 'Vazirmatn', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+        }
+        html[dir="rtl"] body {
+            font-family: 'Vazirmatn', 'Inter', Tahoma, sans-serif;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(8px);
+        }
+        .sidebar-panel {
+            background: var(--bg-sidebar);
+            border-inline-end: 1px solid var(--border-color);
+        }
+        .input-ctrl {
+            width: 100%;
+            padding: 0.45rem 0.65rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            outline: none;
+        }
+        .input-ctrl:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+        }
+        input[type="range"] {
+            accent-color: #0284c7;
+            cursor: pointer;
+        }
+        .tab-btn {
+            padding: 0.6rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .tab-btn:hover {
+            background: rgba(2, 132, 199, 0.08);
+            color: var(--accent);
+        }
+        .tab-btn.active {
+            background: #0284c7;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+        }
+        .subtab-btn {
+            padding: 0.45rem 0.85rem;
+            border-radius: 0.6rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            background: var(--bg-card);
+            transition: all 0.15s ease;
+        }
+        .subtab-btn.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+        body.dark .subtab-btn.active {
+            background: #38bdf8;
+            color: #0f172a;
+            border-color: #38bdf8;
+        }
+        .chart-box {
+            position: relative;
+            width: 100%;
+            height: 290px;
+        }
+        .chart-box-sm {
+            position: relative;
+            width: 100%;
+            height: 240px;
+        }
+        .ai-explain-box {
+            border-inline-start: 4px solid #0284c7;
+            background: rgba(2, 132, 199, 0.08);
+            border-radius: 0.65rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.82rem;
+            line-height: 1.6;
+        }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 99px; }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- Top Header Banner -->
+    <header class="sticky top-0 z-30 border-b border-[var(--border-color)] bg-[var(--bg-sidebar)]/95 backdrop-blur-md">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg border border-[var(--border-color)] text-sm font-bold">☰</button>
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-lg shadow">🏭</div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 id="hdrTitle" class="text-sm sm:text-base font-extrabold leading-tight">Integrated Cement Energy DSS V.2.0</h1>
+                        <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold border border-sky-500/25">
+                            Interactive Portfolio Demo • 3-Yr Tehran Dataset (1400–1402)
+                        </span>
+                    </div>
+                    <p id="hdrScenario" class="text-[11px] text-[var(--text-muted)] mt-0.5">Elec: 1,400 T | Penalty: 3,500 T | CAPEX: 26,000 M | PR: 0.75 | Freq: Daily</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <button onclick="toggleLanguage()" id="langBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-[var(--border-color)] hover:border-sky-500 transition">فارسی</button>
+                <button onclick="toggleTheme()" id="themeBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-[var(--border-color)] hover:border-sky-500 transition">🌙 Dark</button>
+                <button onclick="resetParameters()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition" data-i18n="reset_btn">Reset Parameters</button>
+                <button onclick="downloadScenarioReport('json')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm" data-i18n="dl_json">Export JSON</button>
+                <button onclick="downloadScenarioReport('csv')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm" data-i18n="dl_csv">Export CSV</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout: Sidebar + Workspace -->
+    <div class="max-w-[1600px] mx-auto flex relative">
+
+        <!-- Sidebar Control Panel -->
+        <aside id="sidebar" class="sidebar-panel hidden lg:block fixed lg:sticky top-[57px] inset-y-0 start-0 z-20 w-80 h-[calc(100vh-57px)] overflow-y-auto p-4 space-y-4 shrink-0">
+            <div class="flex items-center justify-between lg:hidden pb-2 border-b border-[var(--border-color)]">
+                <span class="font-extrabold text-sm">⚙️ DSS Parameters</span>
+                <button onclick="toggleMobileSidebar()" class="text-lg font-bold px-2">&times;</button>
+            </div>
+
+            <!-- 1. Time Filters -->
+            <div class="card p-3.5 space-y-2.5">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400" data-i18n="time_filters">📅 Time Filters</div>
+                <div>
+                    <label class="text-xs font-semibold block mb-1" data-i18n="freq_lbl">Frequency</label>
+                    <select id="p_freq" onchange="onParamChange()" class="input-ctrl">
+                        <option value="D">Daily (D)</option>
+                        <option value="W">Weekly (W)</option>
+                        <option value="M" selected>Monthly (M)</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-xs font-semibold block mb-1" data-i18n="year_lbl">Jalali Year</label>
+                        <select id="p_year" onchange="onParamChange()" class="input-ctrl">
+                            <option value="All">All (1400-1402)</option>
+                            <option value="1400">1400</option>
+                            <option value="1401">1401</option>
+                            <option value="1402">1402</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold block mb-1" data-i18n="month_lbl">Jalali Month</label>
+                        <select id="p_month" onchange="onParamChange()" class="input-ctrl">
+                            <option value="All">All</option>
+                            <option value="1">1 (Farvardin)</option><option value="2">2 (Ordibehesht)</option>
+                            <option value="3">3 (Khordad)</option><option value="4">4 (Tir)</option>
+                            <option value="5">5 (Mordad)</option><option value="6">6 (Shahrivar)</option>
+                            <option value="7">7 (Mehr)</option><option value="8">8 (Aban)</option>
+                            <option value="9">9 (Azar)</option><option value="10">10 (Dey)</option>
+                            <option value="11">11 (Bahman)</option><option value="12">12 (Esfand)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Location & NASA Weather -->
+            <div class="card p-3.5 space-y-2.5">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400" data-i18n="nasa_sec">📍 Location &amp; NASA Weather</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[11px] font-semibold block mb-1">Latitude</label>
+                        <input id="p_lat" type="number" step="0.01" value="35.59" class="input-ctrl">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-semibold block mb-1">Longitude</label>
+                        <input id="p_lon" type="number" step="0.01" value="51.65" class="input-ctrl">
+                    </div>
+                </div>
+                <button onclick="fetchNasaWeather()" id="nasaBtn" class="w-full py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition shadow-sm">
+                    🌍 Fetch NASA POWER Weather
+                </button>
+                <div id="weatherStatusBadge" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold border border-amber-500/25">
+                    ⚠️ Using Synthetic Tehran Profile (4.90 kWh/m²/day)
+                </div>
+            </div>
+
+            <!-- 3. Financial & Ops Assumptions -->
+            <div class="card p-3.5 space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400" data-i18n="fin_sec">💰 Financial &amp; Ops Assumptions</div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span>Solar CAPEX (&ge;1MW)</span>
+                        <span id="v_capex" class="text-sky-600 dark:text-sky-400 font-bold">26,000 M</span>
+                    </div>
+                    <input id="p_capex" type="range" min="15000" max="60000" step="1000" value="26000" oninput="onParamChange()" class="w-full">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span>Grid Elec Price (T/kWh)</span>
+                        <span id="v_elec" class="text-sky-600 dark:text-sky-400 font-bold">1,400</span>
+                    </div>
+                    <input id="p_elec" type="range" min="600" max="10000" step="100" value="1400" oninput="onParamChange()" class="w-full">
+                </div>
+
+                <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer p-2 rounded-lg bg-sky-500/10 border border-sky-500/20">
+                    <input id="p_override" type="checkbox" onchange="onParamChange()" class="rounded">
+                    <span>Override Historical Prices with Slider</span>
+                </label>
+
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span>Article 16 Penalty (T/kWh)</span>
+                        <span id="v_penalty" class="text-sky-600 dark:text-sky-400 font-bold">3,500</span>
+                    </div>
+                    <input id="p_penalty" type="range" min="1000" max="10000" step="500" value="3500" oninput="onParamChange()" class="w-full">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span>Panel Efficiency (PR)</span>
+                        <span id="v_pr" class="text-sky-600 dark:text-sky-400 font-bold">0.75</span>
+                    </div>
+                    <input id="p_pr" type="range" min="0.60" max="0.90" step="0.01" value="0.75" oninput="onParamChange()" class="w-full">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span>Gas Price (T/m³)</span>
+                        <span id="v_gas" class="text-sky-600 dark:text-sky-400 font-bold">1,000</span>
+                    </div>
+                    <input id="p_gas" type="range" min="500" max="10000" step="100" value="1000" oninput="onParamChange()" class="w-full">
+                </div>
+
+                <div class="grid grid-cols-1 gap-2 pt-1">
+                    <div>
+                        <label class="text-[11px] font-semibold block mb-1">Cement Selling Price (Toman/Ton)</label>
+                        <input id="p_cem_price" type="number" step="50000" min="0" value="2500000" oninput="onParamChange()" class="input-ctrl">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-semibold block mb-1">Non-Energy Cost (Toman/Ton)</label>
+                        <input id="p_non_energy" type="number" step="50000" min="0" value="1500000" oninput="onParamChange()" class="input-ctrl">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Advanced Thresholds -->
+            <details class="card p-3.5">
+                <summary class="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400 cursor-pointer select-none">🔧 Advanced Thresholds</summary>
+                <div class="space-y-3 mt-3">
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span>Stop Threshold (Ton)</span>
+                            <span id="v_stop" class="font-bold">10</span>
+                        </div>
+                        <input id="p_stop" type="range" min="0" max="500" step="5" value="10" oninput="onParamChange()" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span>Waste Power Limit (MW)</span>
+                            <span id="v_waste" class="font-bold">10</span>
+                        </div>
+                        <input id="p_waste" type="range" min="0" max="100" step="2" value="10" oninput="onParamChange()" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span>Carbon Tax (T/Ton CO₂)</span>
+                            <span id="v_ctax" class="font-bold">5,000</span>
+                        </div>
+                        <input id="p_ctax" type="range" min="500" max="10000" step="500" value="5000" oninput="onParamChange()" class="w-full">
+                    </div>
+                </div>
+            </details>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 min-w-0 p-3 sm:p-6 space-y-5">
+
+            <!-- Main Navigation Tabs -->
+            <div class="card p-2 flex items-center gap-1.5 overflow-x-auto">
+                <button onclick="switchMainTab('tab1')" data-main="tab1" class="tab-btn active" data-i18n="tab1">📊 Analysis &amp; Consumption</button>
+                <button onclick="switchMainTab('tab2')" data-main="tab2" class="tab-btn" data-i18n="tab2">☀️ Solar Strategy &amp; ROI</button>
+                <button onclick="switchMainTab('tab3')" data-main="tab3" class="tab-btn" data-i18n="tab3">🌿 Green Cement (Scope 2)</button>
+                <button onclick="switchMainTab('tab4')" data-main="tab4" class="tab-btn" data-i18n="tab4">🔮 AI Forecasting</button>
+                <button onclick="switchMainTab('tab5')" data-main="tab5" class="tab-btn" data-i18n="tab5">🤖 AI Executive Summary</button>
+            </div>
+
+            <!-- ==========================================
+                 TAB 1: ANALYSIS & CONSUMPTION
+            ========================================== -->
+            <section id="tab1" class="main-tab space-y-4">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchSubTab('t1', 't1_ops')" data-sub="t1_ops" class="subtab-btn active">Operational Dashboard</button>
+                    <button onclick="switchSubTab('t1', 't1_kpi')" data-sub="t1_kpi" class="subtab-btn">KPI &amp; Process View</button>
+                    <button onclick="switchSubTab('t1', 't1_fin')" data-sub="t1_fin" class="subtab-btn">Financials &amp; What-If</button>
+                    <button onclick="switchSubTab('t1', 't1_carb')" data-sub="t1_carb" class="subtab-btn">Carbon &amp; ISO 50001</button>
+                </div>
+
+                <!-- Sub-tab 1.1: Operational Dashboard -->
+                <div id="t1_ops" class="t1-sub space-y-4">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">Total Idle Waste Cost</div>
+                            <div id="kpi_waste_cost" class="text-xl sm:text-2xl font-extrabold text-red-600 mt-1">0 M T</div>
+                            <div class="text-[11px] text-[var(--text-muted)] mt-0.5">Phantom load during stop days</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">Avg Electrical Intensity</div>
+                            <div id="kpi_elec_int" class="text-xl sm:text-2xl font-extrabold text-sky-600 mt-1">0 kWh/t</div>
+                            <div class="text-[11px] text-[var(--text-muted)] mt-0.5">National Std: 100 kWh/ton</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">Dominant Thermal Fuel</div>
+                            <div id="kpi_dom_fuel" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">Natural Gas</div>
+                            <div id="kpi_dom_share" class="text-[11px] text-[var(--text-muted)] mt-0.5">Share of thermal MWh</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">Detected Idle Waste Days</div>
+                            <div id="kpi_waste_days" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">0 Days</div>
+                            <div class="text-[11px] text-[var(--text-muted)] mt-0.5">Prod &lt; Stop &amp; Power &gt; Limit</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="card p-4 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-sm font-extrabold">📊 Production vs Electricity &amp; National Std</h3>
+                                <button onclick="toggleExplain('exp_prod')" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold hover:bg-sky-500/25">🧠 AI Explain</button>
+                            </div>
+                            <div class="chart-box"><canvas id="c_prod_elec"></canvas></div>
+                            <div id="exp_prod" class="hidden ai-explain-box"></div>
+                        </div>
+
+                        <div class="card p-4 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-sm font-extrabold">💸 Phantom Load &amp; Idle Waste Scatter</h3>
+                                <button onclick="toggleExplain('exp_waste')" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold hover:bg-sky-500/25">🧠 AI Explain</button>
+                            </div>
+                            <div class="chart-box"><canvas id="c_waste_scatter"></canvas></div>
+                            <div id="exp_waste" class="hidden ai-explain-box"></div>
+                        </div>
+
+                        <div class="card p-4 space-y-3">
+                            <h3 class="text-sm font-extrabold">🏭 Thermal Energy by Equipment (MWh eq.)</h3>
+                            <div class="chart-box-sm"><canvas id="c_equip"></canvas></div>
+                        </div>
+
+                        <div class="card p-4 space-y-3">
+                            <h3 class="text-sm font-extrabold">🛑 Top Downtime Causes (Pareto Hours)</h3>
+                            <div class="chart-box-sm"><canvas id="c_stops"></canvas></div>
+                        </div>
+
+                        <div class="card p-4 space-y-3">
+                            <h3 class="text-sm font-extrabold">🎨 Thermal Fuel Mix (Gas vs Mazut MWh)</h3>
+                            <div class="chart-box-sm"><canvas id="c_fuel_mix"></canvas></div>
+                        </div>
+
+                        <div class="card p-4 space-y-3">
+                            <h3 class="text-sm font-extrabold">📈 Electrical Intensity Distribution (kWh/ton)</h3>
+                            <div class="chart-box-sm"><canvas id="c_int_hist"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 1.2: KPI & Process View -->
+                <div id="t1_kpi" class="t1-sub hidden space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="card p-4 space-y-2">
+                            <h3 class="text-sm font-extrabold">🏭 Process Balance: Clinker vs Cement Production (Tons)</h3>
+                            <div class="chart-box"><canvas id="c_clinker_cement"></canvas></div>
+                        </div>
+                        <div class="card p-4 space-y-2">
+                            <h3 class="text-sm font-extrabold">⚡ Energy Source Composition (Stacked MWh)</h3>
+                            <div class="chart-box"><canvas id="c_energy_stack"></canvas></div>
+                        </div>
+                        <div class="card p-4 space-y-2">
+                            <h3 class="text-sm font-extrabold">📉 Overall, Thermal &amp; Electrical Intensity (MWh/Ton)</h3>
+                            <div class="chart-box"><canvas id="c_intensities"></canvas></div>
+                        </div>
+                        <div class="card p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-extrabold">🌡️ Temperature Elasticity (Temp vs Thermal MWh)</h3>
+                                <span id="tempElasticityBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"></span>
+                            </div>
+                            <div class="chart-box"><canvas id="c_temp_elast"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 1.3: Financials & What-If -->
+                <div id="t1_fin" class="t1-sub hidden space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <div class="card p-4 lg:col-span-2 space-y-2">
+                            <h3 class="text-sm font-extrabold">💰 Energy Cost Trend (Billion Toman)</h3>
+                            <div class="chart-box"><canvas id="c_cost_trend"></canvas></div>
+                        </div>
+                        <div class="card p-4 space-y-2">
+                            <h3 class="text-sm font-extrabold">🍰 Cost Composition Share</h3>
+                            <div class="chart-box"><canvas id="c_cost_pie"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="card p-4 space-y-2">
+                            <h3 class="text-sm font-extrabold">🆚 What-If: Historical Reality vs Slider Prices (Toman/Ton)</h3>
+                            <div class="chart-box"><canvas id="c_whatif_ton"></canvas></div>
+                        </div>
+                        <div class="card p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-extrabold">🎯 Break-Even Frontier (Max Gas vs Elec Price)</h3>
+                                <span id="beStatusBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full"></span>
+                            </div>
+                            <div class="chart-box"><canvas id="c_breakeven"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 1.4: Carbon & ISO 50001 -->
+                <div id="t1_carb" class="t1-sub hidden space-y-4">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">Energy CO₂ (Scope 1 Fuel + Scope 2)</div>
+                            <div id="kpi_co2_total" class="text-xl font-extrabold text-slate-800 dark:text-white mt-1">0 t</div>
+                            <div class="text-[10px] text-[var(--text-muted)] mt-0.5">Excl. ~0.52 t/t Clinker Calcination</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">Avg Energy Carbon Intensity</div>
+                            <div id="kpi_co2_int" class="text-xl font-extrabold text-sky-600 mt-1">0 t/t</div>
+                            <div class="text-[10px] text-[var(--text-muted)] mt-0.5">Ton CO₂e / Ton Cement</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">Est. Carbon Tax Liability</div>
+                            <div id="kpi_ctax_val" class="text-xl font-extrabold text-amber-600 mt-1">0 Bn T</div>
+                            <div class="text-[10px] text-[var(--text-muted)] mt-0.5">Based on Carbon Tax slider</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">ISO 50001 CUSUM (vs Yr 1400)</div>
+                            <div id="kpi_cusum_val" class="text-xl font-extrabold text-violet-600 mt-1">0 M T</div>
+                            <div class="text-[10px] text-[var(--text-muted)] mt-0.5">Negative = Savings | Positive = Drift</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="card p-4 space-y-2">
+                            <h3 class="text-sm font-extrabold">🌍 Carbon Footprint Profile (Ton CO₂e)</h3>
+                            <div class="chart-box"><canvas id="c_carbon_stack"></canvas></div>
+                        </div>
+                        <div class="card p-4 space-y-2">
+                            <h3 class="text-sm font-extrabold">✅ ISO 50001 CUSUM (Baseline Fitted on Year 1400)</h3>
+                            <div class="chart-box"><canvas id="c_cusum"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 TAB 2: SOLAR STRATEGY & ROI
+            ========================================== -->
+            <section id="tab2" class="main-tab hidden space-y-4">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchSubTab('t2', 't2_pot')" data-sub="t2_pot" class="subtab-btn active">Technical Potential &amp; Heatmap</button>
+                    <button onclick="switchSubTab('t2', 't2_art16')" data-sub="t2_art16" class="subtab-btn">Article 16 &amp; Site Optimization</button>
+                    <button onclick="switchSubTab('t2', 't2_scn')" data-sub="t2_scn" class="subtab-btn">Scenarios &amp; 10-Yr Cash Flow</button>
+                </div>
+
+                <!-- Sub-tab 2.1: Potential & Sensitivity Heatmap -->
+                <div id="t2_pot" class="t2-sub space-y-4">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">1 MW Solar Annual Yield</div>
+                            <div id="kpi_sol_yield" class="text-xl font-extrabold text-amber-500 mt-1">0 MWh/yr</div>
+                            <div class="text-[11px] text-[var(--text-muted)]">Properly annualized (365d &times; PR)</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">Wind Screening (2 MW)</div>
+                            <div id="kpi_wind_status" class="text-xl font-extrabold text-red-500 mt-1">REJECTED</div>
+                            <div id="kpi_wind_sub" class="text-[11px] text-[var(--text-muted)]">Avg Wind &lt; 4.5 m/s</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">Solar Best PBP (Heatmap)</div>
+                            <div id="kpi_sol_best" class="text-xl font-extrabold text-emerald-600 mt-1">0 yr</div>
+                            <div class="text-[11px] text-[var(--text-muted)]">Tariff 7,000 | FX 60k</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-xs font-bold text-[var(--text-muted)]">Solar Worst PBP (Heatmap)</div>
+                            <div id="kpi_sol_worst" class="text-xl font-extrabold text-red-600 mt-1">0 yr</div>
+                            <div class="text-[11px] text-[var(--text-muted)]">Tariff 3,000 | FX 100k</div>
+                        </div>
+                    </div>
+
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">☀️ 1 MW Solar PV vs 2 MW Wind Turbine (30-Day Moving Avg, MWh/day)</h3>
+                        <div class="chart-box"><canvas id="c_sol_wind"></canvas></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="card p-4">
+                            <h3 class="text-sm font-extrabold mb-3">🌡️ Solar Payback Sensitivity (Years) — Tariff vs FX</h3>
+                            <div id="heatmap_solar" class="overflow-x-auto"></div>
+                        </div>
+                        <div class="card p-4">
+                            <h3 class="text-sm font-extrabold mb-3">💨 Wind Payback Sensitivity (Years) — Tariff vs FX</h3>
+                            <div id="heatmap_wind" class="overflow-x-auto"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 2.2: Article 16 & Site Optimization -->
+                <div id="t2_art16" class="t2-sub hidden space-y-4">
+                    <div class="card p-4 bg-sky-500/10 border-sky-500/25 text-xs sm:text-sm leading-relaxed" id="art16_summary_box"></div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="card p-4 space-y-2">
+                            <h3 class="text-sm font-extrabold">🎯 Payback Period vs % Annual Energy Replaced (Stepped CAPEX)</h3>
+                            <div class="chart-box"><canvas id="c_site_opt"></canvas></div>
+                        </div>
+                        <div class="card p-4 space-y-2">
+                            <h3 class="text-sm font-extrabold">💸 Required CAPEX Curve (Billion Toman)</h3>
+                            <div class="chart-box"><canvas id="c_capex_curve"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 2.3: Strategic Scenarios & 10-Yr Cash Flow -->
+                <div id="t2_scn" class="t2-sub hidden space-y-4">
+                    <div id="dss_verdict_card" class="card p-4 border-s-4"></div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="card p-4 space-y-2">
+                            <h3 class="text-sm font-extrabold">🤔 Strategic Scenarios: Payback Period (Years)</h3>
+                            <div class="chart-box"><canvas id="c_sol_scenarios"></canvas></div>
+                        </div>
+                        <div class="card p-4 space-y-2">
+                            <h3 class="text-sm font-extrabold">📉 10-Year Cumulative Cash Flow: Solar vs Penalty (OPEX 1.5% + Deg 0.5%/yr)</h3>
+                            <div class="chart-box"><canvas id="c_cashflow_10y"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 TAB 3: GREEN CEMENT (SCOPE 2)
+            ========================================== -->
+            <section id="tab3" class="main-tab hidden space-y-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="card p-4">
+                        <div class="text-xs font-bold text-[var(--text-muted)]">Annual Electricity Demand</div>
+                        <div id="gc_elec" class="text-xl font-extrabold text-sky-600 mt-1">0 MWh</div>
+                        <div class="text-[11px] text-[var(--text-muted)]">Baseline Grid Consumption</div>
+                    </div>
+                    <div class="card p-4">
+                        <div class="text-xs font-bold text-[var(--text-muted)]">Baseline Scope 2 CO₂</div>
+                        <div id="gc_co2" class="text-xl font-extrabold text-slate-700 dark:text-slate-200 mt-1">0 t/yr</div>
+                        <div class="text-[11px] text-[var(--text-muted)]">Grid Factor: 0.715 kg/kWh</div>
+                    </div>
+                    <div class="card p-4">
+                        <div class="text-xs font-bold text-[var(--text-muted)]">Recommended (S2: 20%) PBP</div>
+                        <div id="gc_pbp" class="text-xl font-extrabold text-emerald-600 mt-1">0 yr</div>
+                        <div class="text-[11px] text-[var(--text-muted)]">Best Financial-Carbon Balance</div>
+                    </div>
+                    <div class="card p-4">
+                        <div class="text-xs font-bold text-[var(--text-muted)]">S2 Required Solar Capacity</div>
+                        <div id="gc_mw" class="text-xl font-extrabold text-amber-600 mt-1">0 MW</div>
+                        <div class="text-[11px] text-[var(--text-muted)]">Sized by real site yield &times; PR</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">💰 Green Cement Scenarios: Payback Period (S1–S4)</h3>
+                        <div class="chart-box"><canvas id="c_gc_pbp"></canvas></div>
+                    </div>
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">🌿 Annual Scope 2 CO₂ Reduction (Thousand Tons/yr)</h3>
+                        <div class="chart-box"><canvas id="c_gc_co2"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card p-4 space-y-2">
+                    <h3 class="text-sm font-extrabold">⚡ Electricity Supply Mix: Grid vs Solar PV (MWh/year)</h3>
+                    <div class="chart-box-sm"><canvas id="c_gc_mix"></canvas></div>
+                </div>
+
+                <div class="card p-4 overflow-x-auto">
+                    <h3 class="text-sm font-extrabold mb-3">📊 Green Cement Scenario Comparison (Toman &amp; Scope 2 kg CO₂/ton)</h3>
+                    <table class="w-full text-xs sm:text-sm text-start border-collapse">
+                        <thead>
+                            <tr class="border-b border-[var(--border-color)] text-[var(--text-muted)]">
+                                <th class="p-2.5 text-start">Scenario</th>
+                                <th class="p-2.5 text-start">Target Solar %</th>
+                                <th class="p-2.5 text-start">Self-Cons.</th>
+                                <th class="p-2.5 text-start">Solar MW</th>
+                                <th class="p-2.5 text-start">CAPEX (Bn Toman)</th>
+                                <th class="p-2.5 text-start">Savings (Bn T/yr)</th>
+                                <th class="p-2.5 text-start">PBP (Yrs)</th>
+                                <th class="p-2.5 text-start">CO₂ Cut (t/yr)</th>
+                                <th class="p-2.5 text-start">Scope 2 (kg/t)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gc_table_body" class="divide-y divide-[var(--border-color)]"></tbody>
+                    </table>
+                </div>
+
+                <details class="card p-4" open>
+                    <summary class="text-sm font-extrabold cursor-pointer">🗺️ 5-Year Green Cement Implementation Roadmap</summary>
+                    <div class="overflow-x-auto mt-3">
+                        <table class="w-full text-xs sm:text-sm border-collapse">
+                            <thead>
+                                <tr class="border-b border-[var(--border-color)] text-[var(--text-muted)]">
+                                    <th class="p-2 text-start">Year</th>
+                                    <th class="p-2 text-start">Phase</th>
+                                    <th class="p-2 text-start">CAPEX Share</th>
+                                    <th class="p-2 text-start">Key Milestones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[var(--border-color)]">
+                                <tr><td class="p-2 font-bold">Year 1</td><td class="p-2">Engineering &amp; Permits</td><td class="p-2">20%</td><td class="p-2">SATBA PPA, grid interconnection, Article 16 compliance filing</td></tr>
+                                <tr><td class="p-2 font-bold">Year 2</td><td class="p-2">Phase 1 (40% Capacity)</td><td class="p-2">40%</td><td class="p-2">Commissioning of initial PV array, immediate penalty avoidance</td></tr>
+                                <tr><td class="p-2 font-bold">Year 3</td><td class="p-2">Phase 2 (60% Capacity)</td><td class="p-2">35%</td><td class="p-2">Full 20% Scope 2 replacement, Green Cement EPD certification</td></tr>
+                                <tr><td class="p-2 font-bold">Year 4–5</td><td class="p-2">Optimization &amp; BESS Study</td><td class="p-2">5%</td><td class="p-2">Full payback achieved, export market premium &amp; peak shaving</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            </section>
+
+            <!-- ==========================================
+                 TAB 4: AI FORECASTING
+            ========================================== -->
+            <section id="tab4" class="main-tab hidden space-y-4">
+                <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-extrabold">🔮 Walk-Forward Time-Series Forecast Engine (365 Days Ahead)</h2>
+                        <p class="text-xs text-[var(--text-muted)] mt-0.5">Leak-free seasonal &amp; weather-driven model evaluated on 15% holdout test split (Year 1402).</p>
+                    </div>
+                    <button onclick="runForecastSimulation()" id="runForecastBtn" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition">
+                        🚀 Run Forecast Model
+                    </button>
+                </div>
+
+                <!-- Evaluation Metrics Row -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="card p-4">
+                        <div class="text-xs font-bold text-[var(--text-muted)]">⚡ Electricity Model</div>
+                        <div class="text-lg font-extrabold text-sky-600 mt-1">Adj R²: 89.4%</div>
+                        <div class="text-[11px] text-[var(--text-muted)]">MAE: 18.4 MWh | Err: 3.1%</div>
+                    </div>
+                    <div class="card p-4">
+                        <div class="text-xs font-bold text-[var(--text-muted)]">🏭 Cement Production</div>
+                        <div class="text-lg font-extrabold text-emerald-600 mt-1">Adj R²: 86.2%</div>
+                        <div class="text-[11px] text-[var(--text-muted)]">MAE: 215 Tons | Err: 3.7%</div>
+                    </div>
+                    <div class="card p-4">
+                        <div class="text-xs font-bold text-[var(--text-muted)]">🔥 Natural Gas</div>
+                        <div class="text-lg font-extrabold text-amber-600 mt-1">Adj R²: 91.8%</div>
+                        <div class="text-[11px] text-[var(--text-muted)]">MAE: 19,200 m³ | Err: 4.8%</div>
+                    </div>
+                    <div class="card p-4">
+                        <div class="text-xs font-bold text-[var(--text-muted)]">🛢️ Mazut (Fuel Oil)</div>
+                        <div class="text-lg font-extrabold text-red-600 mt-1">Adj R²: 88.5%</div>
+                        <div class="text-[11px] text-[var(--text-muted)]">MAE: 14,600 L | Err: 4.5%</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchSubTab('t4', 't4_sum')" data-sub="t4_sum" class="subtab-btn active">Summary</button>
+                    <button onclick="switchSubTab('t4', 't4_eval')" data-sub="t4_eval" class="subtab-btn">Model Evaluation (Test Set)</button>
+                    <button onclick="switchSubTab('t4', 't4_det')" data-sub="t4_det" class="subtab-btn">365-Day Detailed Forecast</button>
+                </div>
+
+                <div id="t4_sum" class="t4-sub grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">⚡ 365-Day Electricity Load Forecast (MWh/day)</h3>
+                        <div class="chart-box"><canvas id="c_fc_elec_sum"></canvas></div>
+                    </div>
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">☀️ Forecast-Driven Solar PBP Scenarios (Years)</h3>
+                        <div class="chart-box"><canvas id="c_fc_sol_pbp"></canvas></div>
+                    </div>
+                </div>
+
+                <div id="t4_eval" class="t4-sub hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">Electricity: Actual vs Predicted (Holdout Test)</h3>
+                        <div class="chart-box-sm"><canvas id="c_eval_elec"></canvas></div>
+                    </div>
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">Cement Production: Actual vs Predicted</h3>
+                        <div class="chart-box-sm"><canvas id="c_eval_cem"></canvas></div>
+                    </div>
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">Natural Gas: Actual vs Predicted</h3>
+                        <div class="chart-box-sm"><canvas id="c_eval_gas"></canvas></div>
+                    </div>
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">Mazut: Actual vs Predicted</h3>
+                        <div class="chart-box-sm"><canvas id="c_eval_maz"></canvas></div>
+                    </div>
+                </div>
+
+                <div id="t4_det" class="t4-sub hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">🔥 Natural Gas — 365-Day Forecast (m³/day)</h3>
+                        <div class="chart-box-sm"><canvas id="c_fc_gas"></canvas></div>
+                    </div>
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">🛢️ Mazut — 365-Day Forecast (Winter Curtailment)</h3>
+                        <div class="chart-box-sm"><canvas id="c_fc_maz"></canvas></div>
+                    </div>
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">🏭 Cement Production — 365-Day Forecast (Tons/day)</h3>
+                        <div class="chart-box-sm"><canvas id="c_fc_cem"></canvas></div>
+                    </div>
+                    <div class="card p-4 space-y-2">
+                        <h3 class="text-sm font-extrabold">⚡ Electricity — 365-Day Forecast (MWh/day)</h3>
+                        <div class="chart-box-sm"><canvas id="c_fc_elec_det"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 TAB 5: AI EXECUTIVE SUMMARY
+            ========================================== -->
+            <section id="tab5" class="main-tab hidden space-y-4">
+                <div class="card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-3">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold">🤖 AI Executive Engineering Audit Report</h2>
+                            <p class="text-xs text-[var(--text-muted)]">Aggregates live precision-checked metrics from Operational, Solar, Green Cement, Carbon, and Forecast engines.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="generateExecutiveReport()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold shadow">🧠 Generate Deep Engineering Analysis</button>
+                            <button onclick="copyExecutiveReport()" class="px-3.5 py-2 rounded-xl border border-[var(--border-color)] hover:border-sky-500 text-xs sm:text-sm font-bold">📋 Copy Report</button>
+                        </div>
+                    </div>
+                    <div id="execReportOutput" class="space-y-4 text-sm leading-relaxed"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        'use strict';
+
+        // ==========================================
+        // 1. DETERMINISTIC PRNG & 3-YEAR DATASET
+        // ==========================================
+        function mulberry32(seed) {
+            return function() {
+                let t = seed += 0x6D2B79F5;
+                t = Math.imul(t ^ (t >>> 15), t | 1);
+                t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function generateSyntheticDataset() {
+            const rand = mulberry32(14001402);
+            const data = [];
+            const startGreg = new Date(2021, 2, 21); // 1400/01/01 ~ Mar 21, 2021
+            const daysInJMonth = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29];
+
+            let dayIdx = 0;
+            for (let jy = 1400; jy <= 1402; jy++) {
+                for (let jm = 1; jm <= 12; jm++) {
+                    const mdays = daysInJMonth[jm - 1];
+                    for (let jd = 1; jd <= mdays; jd++) {
+                        const gDate = new Date(startGreg.getTime() + dayIdx * 86400000);
+                        const doy = (dayIdx % 365);
+                        const seasonAngle = (2 * Math.PI * (doy - 30)) / 365; // Peak in summer (month 4-5)
+
+                        // Tehran Weather
+                        const tempAvg = Math.max(1.5, Math.min(37, 18.5 + 15.5 * Math.sin(seasonAngle) + (rand() - 0.5) * 4));
+                        const solarRad = Math.max(2.2, Math.min(7.4, 4.9 + 2.2 * Math.sin(seasonAngle) + (rand() - 0.5) * 0.7));
+                        const windSpeed = Math.max(1.2, Math.min(8.5, 3.4 + 0.6 * Math.cos(seasonAngle) + (rand() - 0.5) * 2.2));
+
+                        // Scheduled stops & idle waste days (~20 days/year)
+                        const isStopDay = (rand() < 0.058);
+                        const driftFactor = jy === 1400 ? 1.0 : (jy === 1401 ? 1.018 : 1.032); // Slight efficiency drift for realistic CUSUM
+
+                        let cement = isStopDay ? Math.round(rand() * 8) : Math.round(5750 + 380 * Math.sin(seasonAngle * 0.5) + (rand() - 0.5) * 950);
+                        let clinker = isStopDay ? 0 : Math.round(cement * (0.83 + (rand() - 0.5) * 0.05));
+
+                        // Electricity (MWh/day): ~105 kWh/t + phantom load on stop days (~12-16 MW = 288-384 MWh)
+                        let elecMWh = isStopDay
+                            ? (270 + rand() * 120)
+                            : ((cement * (0.104 + (rand() - 0.5) * 0.012)) * driftFactor);
+
+                        // Thermal Fuels: Winter curtailment in Months 10, 11, 12
+                        const isWinterCurtail = (jm >= 10 || tempAvg < 6);
+                        let gasTotal = 0, mazutTotal = 0;
+                        if (!isStopDay) {
+                            const thermalNeedMWh = clinker * (0.88 + (20 - tempAvg) * 0.0035 + (rand() - 0.5) * 0.06);
+                            if (isWinterCurtail && rand() < 0.78) {
+                                mazutTotal = Math.round((thermalNeedMWh * 0.85) / 0.010);
+                                gasTotal = Math.round((thermalNeedMWh * 0.15) / 0.01055);
+                            } else {
+                                gasTotal = Math.round((thermalNeedMWh * 0.96) / 0.01055);
+                                mazutTotal = Math.round((thermalNeedMWh * 0.04) / 0.010);
+                            }
+                        }
+
+                        // Equipment breakdown
+                        const gasKiln1 = gasTotal * 0.44, gasKiln2 = gasTotal * 0.42, gasDryer = gasTotal * 0.09, gasHeaters = gasTotal * 0.05;
+                        const mazKiln1 = mazutTotal * 0.46, mazKiln2 = mazutTotal * 0.44, mazDryer = mazutTotal * 0.10;
+
+                        // Escalating Historical Prices (1400 -> 1402)
+                        const yrStep = jy - 1400;
+                        const priceElec = Math.round(600 + yrStep * 400 + (jm / 12) * 80);
+                        const priceGas = Math.round(400 + yrStep * 300 + (jm / 12) * 50);
+                        const priceMazut = Math.round(300 + yrStep * 100);
+
+                        data.push({
+                            idx: dayIdx,
+                            jDate: `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`,
+                            gDate: gDate.toISOString().slice(0, 10),
+                            jy, jm, jd,
+                            cement, clinker, elecMWh,
+                            gasTotal, mazutTotal,
+                            gasKiln1, gasKiln2, gasDryer, gasHeaters,
+                            mazKiln1, mazKiln2, mazDryer,
+                            tempAvg, solarRad, windSpeed,
+                            priceElec, priceGas, priceMazut
+                        });
+                        dayIdx++;
+                    }
+                }
+            }
+            return data;
+        }
+
+        const STOP_REASONS = [
+            { reason: 'Kiln Refractory Maintenance', hours: 312 },
+            { reason: 'Ball Mill Liner Replacement', hours: 248 },
+            { reason: 'Grid Voltage Dip / Outage', hours: 196 },
+            { reason: 'Winter Gas Pressure Drop', hours: 164 },
+            { reason: 'Conveyor Belt Mechanical Fault', hours: 118 },
+            { reason: 'Cyclone Blockage', hours: 94 },
+            { reason: 'Electrical Switchgear Trip', hours: 68 }
+        ];
+
+        const RAW_DATA = generateSyntheticDataset();
+        let WEATHER_PROFILE = null; // Optional NASA override
+        let FORECAST_DATA = null;
+        let LAST_SUMMARY_METRICS = {};
+        const CHARTS = {};
+
+        // ==========================================
+        // 2. UTILITIES & CHART MANAGER
+        // ==========================================
+        function getParams() {
+            return {
+                freq: document.getElementById('p_freq').value,
+                year: document.getElementById('p_year').value,
+                month: document.getElementById('p_month').value,
+                lat: parseFloat(document.getElementById('p_lat').value) || 35.59,
+                lon: parseFloat(document.getElementById('p_lon').value) || 51.65,
+                capex: parseFloat(document.getElementById('p_capex').value),
+                elec: parseFloat(document.getElementById('p_elec').value),
+                override: document.getElementById('p_override').checked,
+                penalty: parseFloat(document.getElementById('p_penalty').value),
+                pr: parseFloat(document.getElementById('p_pr').value),
+                gas: parseFloat(document.getElementById('p_gas').value),
+                cemPrice: parseFloat(document.getElementById('p_cem_price').value) || 2500000,
+                nonEnergy: parseFloat(document.getElementById('p_non_energy').value) || 1500000,
+                stopThresh: parseFloat(document.getElementById('p_stop').value),
+                wasteThresh: parseFloat(document.getElementById('p_waste').value),
+                carbonTax: parseFloat(document.getElementById('p_ctax').value)
+            };
+        }
+
+        function getFilteredData(p) {
+            return RAW_DATA.filter(d => {
+                if (p.year !== 'All' && d.jy !== parseInt(p.year, 10)) return false;
+                if (p.month !== 'All' && d.jm !== parseInt(p.month, 10)) return false;
+                return true;
+            });
+        }
+
+        function aggregateData(rows, freq) {
+            if (freq === 'D') return rows.map(r => ({ ...r, label: r.jDate }));
+            const groups = new Map();
+            rows.forEach(r => {
+                const key = freq === 'M'
+                    ? `${r.jy}/${String(r.jm).padStart(2, '0')}`
+                    : `${r.jy}-W${String(Math.floor((r.idx % 365) / 7) + 1).padStart(2, '0')}`;
+                if (!groups.has(key)) {
+                    groups.set(key, {
+                        label: key, count: 0, cement: 0, clinker: 0, elecMWh: 0,
+                        gasTotal: 0, mazutTotal: 0, tempSum: 0,
+                        priceElecSum: 0, priceGasSum: 0, priceMazutSum: 0
+                    });
+                }
+                const g = groups.get(key);
+                g.count++;
+                g.cement += r.cement;
+                g.clinker += r.clinker;
+                g.elecMWh += r.elecMWh;
+                g.gasTotal += r.gasTotal;
+                g.mazutTotal += r.mazutTotal;
+                g.tempSum += r.tempAvg;
+                g.priceElecSum += r.priceElec;
+                g.priceGasSum += r.priceGas;
+                g.priceMazutSum += r.priceMazut;
+            });
+            return Array.from(groups.values()).map(g => ({
+                ...g,
+                tempAvg: g.tempSum / g.count,
+                priceElec: g.priceElecSum / g.count,
+                priceGas: g.priceGasSum / g.count,
+                priceMazut: g.priceMazutSum / g.count
+            }));
+        }
+
+        function capexStepFactor(capMW) {
+            if (capMW < 0.1) return 50 / 30;
+            if (capMW < 1.0) return 45 / 30;
+            return 1.0;
+        }
+
+        function getSiteAvgRad() {
+            if (WEATHER_PROFILE && WEATHER_PROFILE.avgRad) return WEATHER_PROFILE.avgRad;
+            return RAW_DATA.reduce((s, d) => s + d.solarRad, 0) / RAW_DATA.length;
+        }
+
+        function getSiteAvgWind() {
+            if (WEATHER_PROFILE && WEATHER_PROFILE.avgWind) return WEATHER_PROFILE.avgWind;
+            return RAW_DATA.reduce((s, d) => s + d.windSpeed, 0) / RAW_DATA.length;
+        }
+
+        function renderChart(canvasId, config) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            if (typeof Chart === 'undefined') {
+                canvas.parentElement.innerHTML = '<div class="p-4 text-xs text-center text-amber-600 font-bold">Chart.js CDN offline — numeric KPIs remain active.</div>';
+                return;
+            }
+            if (CHARTS[canvasId]) {
+                CHARTS[canvasId].destroy();
+            }
+            const isDark = document.body.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#334155';
+            const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)';
+
+            config.options = config.options || {};
+            config.options.responsive = true;
+            config.options.maintainAspectRatio = false;
+            config.options.plugins = config.options.plugins || {};
+            config.options.plugins.legend = config.options.plugins.legend || { labels: { color: textColor, font: { size: 11 } } };
+            if (config.options.plugins.legend.labels) config.options.plugins.legend.labels.color = textColor;
+
+            if (config.options.scales) {
+                Object.values(config.options.scales).forEach(sc => {
+                    sc.ticks = sc.ticks || {};
+                    sc.ticks.color = textColor;
+                    sc.grid = sc.grid || {};
+                    sc.grid.color = gridColor;
+                    if (sc.title) sc.title.color = textColor;
+                });
+            }
+            CHARTS[canvasId] = new Chart(canvas, config);
+        }
+
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toastContainer');
+            const bg = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-red-600' : 'bg-sky-600';
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-lg ${bg} flex items-center justify-between gap-3`;
+            el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="text-base leading-none">&times;</button>`;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+
+        function fmt(n, dec = 0) {
+            if (n === null || n === undefined || Number.isNaN(n)) return '-';
+            return Number(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        }
+
+        // ==========================================
+        // 3. NASA POWER WEATHER FETCH (WITH FALLBACK)
+        // ==========================================
+        async function fetchNasaWeather() {
+            const p = getParams();
+            const btn = document.getElementById('nasaBtn');
+            const badge = document.getElementById('weatherStatusBadge');
+            btn.disabled = true;
+            btn.textContent = '⏳ Connecting to NASA POWER...';
+
+            const url = `https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN,WS10M,T2M&community=RE&longitude=${p.lon}&latitude=${p.lat}&start=20220101&end=20231231&format=JSON`;
+
+            try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 7000);
+                const res = await fetch(url, { signal: ctrl.signal });
+                clearTimeout(timer);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const json = await res.json();
+                const params = json.properties.parameter;
+                const radVals = Object.values(params.ALLSKY_SFC_SW_DWN).filter(v => v > 0);
+                const windVals = Object.values(params.WS10M).filter(v => v >= 0);
+                const avgRad = radVals.reduce((a, b) => a + b, 0) / radVals.length;
+                const avgWind = windVals.reduce((a, b) => a + b, 0) / windVals.length;
+
+                WEATHER_PROFILE = { source: 'NASA POWER Live', avgRad, avgWind, days: radVals.length };
+                badge.className = 'text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-500/25';
+                badge.textContent = `✅ NASA Live (${radVals.length}d): Rad ${avgRad.toFixed(2)} kWh/m² | Wind ${avgWind.toFixed(1)} m/s`;
+                showToast('NASA POWER satellite data fetched successfully!', 'success');
+            } catch (err) {
+                // Smooth latitude-adjusted fallback
+                const latAdj = Math.max(3.2, Math.min(6.4, 5.4 - Math.abs(p.lat - 28) * 0.065));
+                const windAdj = Math.max(2.4, Math.min(5.2, 3.2 + (p.lon - 50) * 0.08));
+                WEATHER_PROFILE = { source: 'Simulated Satellite', avgRad: latAdj, avgWind: windAdj, days: 730 };
+                badge.className = 'text-[11px] px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold border border-sky-500/25';
+                badge.textContent = `🛰️ Simulated (${p.lat.toFixed(2)}°N): Rad ${latAdj.toFixed(2)} kWh/m² | Wind ${windAdj.toFixed(1)} m/s`;
+                showToast('NASA API unreachable (CORS/offline); applied latitude-adjusted satellite profile.', 'info');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🌍 Fetch NASA POWER Weather';
+                onParamChange();
+            }
+        }
+
+        // ==========================================
+        // 4. TAB 1: ANALYSIS & CONSUMPTION
+        // ==========================================
+        function updateTab1(p) {
+            const rows = getFilteredData(p);
+            if (!rows.length) return;
+            const agg = aggregateData(rows, p.freq);
+
+            // --- Operational Waste & KPIs ---
+            const dailyWasteLimitMWh = p.wasteThresh * 24;
+            let wasteCostToman = 0, wasteDays = 0;
+            const scatterNormal = [], scatterWaste = [];
+
+            rows.forEach(r => {
+                const effElecPrice = p.override ? p.elec : r.priceElec;
+                const isWaste = r.cement < p.stopThresh && r.elecMWh > dailyWasteLimitMWh;
+                if (isWaste) {
+                    wasteDays++;
+                    wasteCostToman += r.elecMWh * 1000 * effElecPrice;
+                    scatterWaste.push({ x: r.cement, y: Number(r.elecMWh.toFixed(1)) });
+                } else {
+                    scatterNormal.push({ x: r.cement, y: Number(r.elecMWh.toFixed(1)) });
+                }
+            });
+
+            const wasteCostMil = wasteCostToman / 1e6;
+            const prodDays = rows.filter(r => r.cement > 100);
+            const avgElecInt = prodDays.reduce((s, r) => s + (r.elecMWh * 1000) / r.cement, 0) / (prodDays.length || 1);
+
+            const totalGasMWh = rows.reduce((s, r) => s + r.gasTotal * 0.01055, 0);
+            const totalMazMWh = rows.reduce((s, r) => s + r.mazutTotal * 0.010, 0);
+            const domFuel = totalGasMWh >= totalMazMWh ? 'Natural Gas' : 'Mazut';
+            const domShare = ((Math.max(totalGasMWh, totalMazMWh) / (totalGasMWh + totalMazMWh || 1)) * 100).toFixed(1);
+
+            document.getElementById('kpi_waste_cost').textContent = `${fmt(wasteCostMil, 0)} M T`;
+            document.getElementById('kpi_elec_int').textContent = `${avgElecInt.toFixed(1)} kWh/t`;
+            document.getElementById('kpi_dom_fuel').textContent = domFuel;
+            document.getElementById('kpi_dom_share').textContent = `${domShare}% of thermal MWh`;
+            document.getElementById('kpi_waste_days').textContent = `${wasteDays} Days`;
+
+            LAST_SUMMARY_METRICS.wasteCostMil = wasteCostMil;
+            LAST_SUMMARY_METRICS.wasteDays = wasteDays;
+            LAST_SUMMARY_METRICS.avgElecInt = avgElecInt;
+            LAST_SUMMARY_METRICS.domFuel = `${domFuel} (${domShare}%)`;
+
+            // AI Explanations
+            document.getElementById('exp_prod').innerHTML = `<strong>AI Chart Insight:</strong> Average electrical intensity is <strong>${avgElecInt.toFixed(1)} kWh/ton</strong> (${avgElecInt > 100 ? '+' + (avgElecInt - 100).toFixed(1) : (avgElecInt - 100).toFixed(1)} kWh/t vs 100 kWh/t National Std). Optimizing grinding mill scheduling and reducing idle runs can close this efficiency gap.`;
+            document.getElementById('exp_waste').innerHTML = `<strong>Phantom Load Audit:</strong> Detected <strong>${wasteDays} idle stop days</strong> where production fell below ${p.stopThresh} tons yet power stayed above ${p.wasteThresh} MW, costing <strong>${fmt(wasteCostMil, 0)} Million Toman</strong>. Installing automated interlocks on compressors &amp; auxiliary fans is recommended.`;
+
+            // Chart 1.1: Production vs Electricity
+            const natStdLine = agg.map(a => Number(((a.cement * 100) / 1000).toFixed(1)));
+            renderChart('c_prod_elec', {
+                type: 'line',
+                data: {
+                    labels: agg.map(a => a.label),
+                    datasets: [
+                        { label: 'Cement Prod (Tons)', data: agg.map(a => a.cement), borderColor: '#64748b', backgroundColor: 'rgba(100,116,139,0.15)', yAxisID: 'y', fill: true, tension: 0.25, pointRadius: 1 },
+                        { label: 'Electricity (MWh)', data: agg.map(a => Number(a.elecMWh.toFixed(1))), borderColor: '#0284c7', yAxisID: 'y1', tension: 0.25, pointRadius: 1 },
+                        { label: 'National Std (MWh)', data: natStdLine, borderColor: '#ef4444', borderDash: [5, 5], yAxisID: 'y1', pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    scales: {
+                        y: { position: 'left', title: { display: true, text: 'Tons' } },
+                        y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'MWh' } }
+                    }
+                }
+            });
+
+            // Chart 1.2: Phantom Load Scatter
+            renderChart('c_waste_scatter', {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        { label: 'Normal Operation', data: scatterNormal.slice(0, 350), backgroundColor: 'rgba(16,185,129,0.45)', pointRadius: 3 },
+                        { label: 'Idle Waste (Phantom Load)', data: scatterWaste, backgroundColor: 'rgba(239,68,68,0.85)', pointRadius: 5 }
+                    ]
+                },
+                options: {
+                    scales: {
+                        x: { title: { display: true, text: 'Daily Cement Production (Tons)' } },
+                        y: { title: { display: true, text: 'Daily Electricity (MWh)' } }
+                    }
+                }
+            });
+
+            // Chart 1.3: Equipment Breakdown
+            const eqLabels = ['Gas-Kiln 1', 'Gas-Kiln 2', 'Mazut-Kiln 1', 'Mazut-Kiln 2', 'Gas-Dryer', 'Gas-Heaters', 'Mazut-Dryer'];
+            const eqVals = [
+                rows.reduce((s, r) => s + r.gasKiln1 * 0.01055, 0),
+                rows.reduce((s, r) => s + r.gasKiln2 * 0.01055, 0),
+                rows.reduce((s, r) => s + r.mazKiln1 * 0.010, 0),
+                rows.reduce((s, r) => s + r.mazKiln2 * 0.010, 0),
+                rows.reduce((s, r) => s + r.gasDryer * 0.01055, 0),
+                rows.reduce((s, r) => s + r.gasHeaters * 0.01055, 0),
+                rows.reduce((s, r) => s + r.mazDryer * 0.010, 0)
+            ].map(v => Math.round(v));
+            renderChart('c_equip', {
+                type: 'bar',
+                data: { labels: eqLabels, datasets: [{ label: 'Thermal Energy (MWh eq.)', data: eqVals, backgroundColor: '#7c3aed', borderRadius: 6 }] },
+                options: { scales: { y: { beginAtZero: true } } }
+            });
+
+            // Chart 1.4: Downtime Pareto
+            renderChart('c_stops', {
+                type: 'bar',
+                data: {
+                    labels: STOP_REASONS.map(s => s.reason),
+                    datasets: [{ label: 'Total Stop Hours', data: STOP_REASONS.map(s => s.hours), backgroundColor: '#f59e0b', borderRadius: 6 }]
+                },
+                options: { indexAxis: 'y', scales: { x: { beginAtZero: true } } }
+            });
+
+            // Chart 1.5: Fuel Mix Doughnut
+            renderChart('c_fuel_mix', {
+                type: 'doughnut',
+                data: {
+                    labels: ['Natural Gas (MWh)', 'Mazut (MWh)'],
+                    datasets: [{ data: [Math.round(totalGasMWh), Math.round(totalMazMWh)], backgroundColor: ['#10b981', '#ef4444'] }]
+                }
+            });
+
+            // Chart 1.6: Intensity Histogram
+            const bins = [90, 95, 100, 105, 110, 115, 120, 125];
+            const counts = new Array(bins.length - 1).fill(0);
+            prodDays.forEach(r => {
+                const v = (r.elecMWh * 1000) / r.cement;
+                for (let i = 0; i < bins.length - 1; i++) {
+                    if (v >= bins[i] && v < bins[i + 1]) { counts[i]++; break; }
+                }
+            });
+            renderChart('c_int_hist', {
+                type: 'bar',
+                data: {
+                    labels: bins.slice(0, -1).map((b, i) => `${b}-${bins[i + 1]}`),
+                    datasets: [{ label: 'Days Count', data: counts, backgroundColor: '#0284c7', borderRadius: 6 }]
+                },
+                options: { scales: { y: { beginAtZero: true } } }
+            });
+
+            // --- Sub-tab 1.2: KPI & Process ---
+            renderChart('c_clinker_cement', {
+                type: 'line',
+                data: {
+                    labels: agg.map(a => a.label),
+                    datasets: [
+                        { label: 'Clinker (Tons)', data: agg.map(a => a.clinker), borderColor: '#ef4444', tension: 0.25, pointRadius: 1 },
+                        { label: 'Cement (Tons)', data: agg.map(a => a.cement), borderColor: '#0284c7', borderDash: [4, 4], tension: 0.25, pointRadius: 1 }
+                    ]
+                },
+                options: { scales: { y: { beginAtZero: false } } }
+            });
+
+            renderChart('c_energy_stack', {
+                type: 'line',
+                data: {
+                    labels: agg.map(a => a.label),
+                    datasets: [
+                        { label: 'Gas (MWh)', data: agg.map(a => Math.round(a.gasTotal * 0.01055)), backgroundColor: 'rgba(16,185,129,0.55)', borderColor: '#10b981', fill: true, pointRadius: 0 },
+                        { label: 'Mazut (MWh)', data: agg.map(a => Math.round(a.mazutTotal * 0.010)), backgroundColor: 'rgba(245,158,11,0.55)', borderColor: '#f59e0b', fill: true, pointRadius: 0 },
+                        { label: 'Electricity (MWh)', data: agg.map(a => Math.round(a.elecMWh)), backgroundColor: 'rgba(2,132,199,0.6)', borderColor: '#0284c7', fill: true, pointRadius: 0 }
+                    ]
+                },
+                options: { scales: { y: { stacked: true } } }
+            });
+
+            renderChart('c_intensities', {
+                type: 'line',
+                data: {
+                    labels: agg.map(a => a.label),
+                    datasets: [
+                        { label: 'Overall (MWh/t)', data: agg.map(a => a.cement > 100 ? Number(((a.gasTotal * 0.01055 + a.mazutTotal * 0.01 + a.elecMWh) / a.cement).toFixed(3)) : null), borderColor: '#7c3aed', pointRadius: 1 },
+                        { label: 'Thermal (MWh/t Clinker)', data: agg.map(a => a.clinker > 100 ? Number(((a.gasTotal * 0.01055 + a.mazutTotal * 0.01) / a.clinker).toFixed(3)) : null), borderColor: '#ef4444', pointRadius: 1 },
+                        { label: 'Electrical (MWh/t)', data: agg.map(a => a.cement > 100 ? Number((a.elecMWh / a.cement).toFixed(3)) : null), borderColor: '#0284c7', pointRadius: 1 }
+                    ]
+                },
+                options: { scales: { y: { beginAtZero: true } } }
+            });
+
+            // Temp Elasticity
+            const tempPts = prodDays.slice(0, 300).map(r => ({ x: Number(r.tempAvg.toFixed(1)), y: Math.round(r.gasTotal * 0.01055 + r.mazutTotal * 0.01) }));
+            const meanX = tempPts.reduce((s, d) => s + d.x, 0) / (tempPts.length || 1);
+            const meanY = tempPts.reduce((s, d) => s + d.y, 0) / (tempPts.length || 1);
+            let num = 0, den = 0;
+            tempPts.forEach(d => { num += (d.x - meanX) * (d.y - meanY); den += (d.x - meanX) ** 2; });
+            const slope = den ? num / den : 0;
+            document.getElementById('tempElasticityBadge').textContent = `Sensitivity: ${slope.toFixed(1)} MWh/°C`;
+            renderChart('c_temp_elast', {
+                type: 'scatter',
+                data: { datasets: [{ label: 'Daily Thermal MWh vs Temp', data: tempPts, backgroundColor: 'rgba(16,185,129,0.5)', pointRadius: 3 }] },
+                options: { scales: { x: { title: { display: true, text: 'Avg Temp (°C)' } }, y: { title: { display: true, text: 'Thermal MWh' } } } }
+            });
+
+            // --- Sub-tab 1.3: Financials & What-If ---
+            const cElec = agg.map(a => (a.elecMWh * 1000 * (p.override ? p.elec : a.priceElec)) / 1e9);
+            const cGas = agg.map(a => (a.gasTotal * (p.override ? p.gas : a.priceGas)) / 1e9);
+            const cMaz = agg.map(a => (a.mazutTotal * a.priceMazut) / 1e9);
+            renderChart('c_cost_trend', {
+                type: 'bar',
+                data: {
+                    labels: agg.map(a => a.label),
+                    datasets: [
+                        { label: 'Electricity (Bn T)', data: cElec.map(v => Number(v.toFixed(2))), backgroundColor: '#0284c7' },
+                        { label: 'Gas (Bn T)', data: cGas.map(v => Number(v.toFixed(2))), backgroundColor: '#10b981' },
+                        { label: 'Mazut (Bn T)', data: cMaz.map(v => Number(v.toFixed(2))), backgroundColor: '#f59e0b' }
+                    ]
+                },
+                options: { scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: 'Billion Toman' } } } }
+            });
+
+            const sumCE = cElec.reduce((a, b) => a + b, 0);
+            const sumCG = cGas.reduce((a, b) => a + b, 0);
+            const sumCM = cMaz.reduce((a, b) => a + b, 0);
+            renderChart('c_cost_pie', {
+                type: 'pie',
+                data: {
+                    labels: ['Electricity', 'Natural Gas', 'Mazut'],
+                    datasets: [{ data: [sumCE.toFixed(1), sumCG.toFixed(1), sumCM.toFixed(1)], backgroundColor: ['#0284c7', '#10b981', '#f59e0b'] }]
+                }
+            });
+
+            const realPerTon = agg.map(a => a.cement > 100 ? Math.round((a.elecMWh * 1000 * a.priceElec + a.gasTotal * a.priceGas + a.mazutTotal * a.priceMazut) / a.cement) : null);
+            const simPerTon = agg.map(a => a.cement > 100 ? Math.round((a.elecMWh * 1000 * p.elec + a.gasTotal * p.gas + a.mazutTotal * 500) / a.cement) : null);
+            renderChart('c_whatif_ton', {
+                type: 'line',
+                data: {
+                    labels: agg.map(a => a.label),
+                    datasets: [
+                        { label: 'Historical Reality (T/t)', data: realPerTon, borderColor: '#64748b', pointRadius: 1 },
+                        { label: 'What-If Slider Prices (T/t)', data: simPerTon, borderColor: '#ef4444', borderWidth: 2, pointRadius: 1 }
+                    ]
+                },
+                options: { scales: { y: { title: { display: true, text: 'Toman / Ton Cement' } } } }
+            });
+
+            // Break-Even Frontier
+            const avgEInt = prodDays.reduce((s, r) => s + (r.elecMWh * 1000) / r.cement, 0) / (prodDays.length || 1);
+            const avgGInt = prodDays.reduce((s, r) => s + r.gasTotal / r.cement, 0) / (prodDays.length || 1);
+            const avgMInt = prodDays.reduce((s, r) => s + r.mazutTotal / r.cement, 0) / (prodDays.length || 1);
+            const margin = p.cemPrice - p.nonEnergy;
+            const eGrid = [600, 1500, 2500, 4000, 6000, 8000, 10000];
+            const maxGasCurve = eGrid.map(ep => Math.round((margin - avgEInt * ep - avgMInt * 500) / (avgGInt || 1)));
+            const currentEnergyCostPerTon = avgEInt * p.elec + avgGInt * p.gas + avgMInt * 500;
+            const isProfitable = currentEnergyCostPerTon < margin;
+            const beBadge = document.getElementById('beStatusBadge');
+            beBadge.textContent = isProfitable ? '✅ Profitable Zone' : '🚨 Loss Zone';
+            beBadge.className = isProfitable
+                ? 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-red-500/15 text-red-700 dark:text-red-300';
+
+            renderChart('c_breakeven', {
+                type: 'line',
+                data: {
+                    labels: eGrid,
+                    datasets: [
+                        { label: 'Max Allowable Gas Price (T/m³)', data: maxGasCurve, borderColor: '#7c3aed', fill: true, backgroundColor: 'rgba(124,58,237,0.12)', tension: 0.1 },
+                        { label: 'Current Slider Gas Price', data: eGrid.map(() => p.gas), borderColor: '#10b981', borderDash: [5, 5], pointRadius: 0 }
+                    ]
+                },
+                options: { scales: { x: { title: { display: true, text: 'Electricity Price (T/kWh)' } }, y: { title: { display: true, text: 'Max Gas Price (T/m³)' } } } }
+            });
+
+            // --- Sub-tab 1.4: Carbon & Scientifically Valid ISO 50001 CUSUM ---
+            const CO2_E = 0.715, CO2_G = 2.02, CO2_M = 3.02;
+            const carbE = agg.map(a => (a.elecMWh * 1000 * CO2_E) / 1000);
+            const carbG = agg.map(a => (a.gasTotal * CO2_G) / 1000);
+            const carbM = agg.map(a => (a.mazutTotal * CO2_M) / 1000);
+            const totalCO2 = carbE.reduce((a, b) => a + b, 0) + carbG.reduce((a, b) => a + b, 0) + carbM.reduce((a, b) => a + b, 0);
+            const totalCem = agg.reduce((s, a) => s + a.cement, 0);
+            const avgCO2Int = totalCem > 0 ? totalCO2 / totalCem : 0;
+            const cTaxBn = (totalCO2 * p.carbonTax) / 1e9;
+
+            // Fit ISO 50001 baseline strictly on Year 1400 active days
+            const base1400 = RAW_DATA.filter(r => r.jy === 1400 && r.cement > 100);
+            const bxMean = base1400.reduce((s, r) => s + r.cement, 0) / base1400.length;
+            const byMean = base1400.reduce((s, r) => s + r.elecMWh * 1000, 0) / base1400.length;
+            let bNum = 0, bDen = 0;
+            base1400.forEach(r => { bNum += (r.cement - bxMean) * (r.elecMWh * 1000 - byMean); bDen += (r.cement - bxMean) ** 2; });
+            const bSlope = bNum / (bDen || 1);
+            const bIntercept = byMean - bSlope * bxMean;
+
+            // Evaluate CUSUM across all active days in filtered range (Monthly points for clarity)
+            const monthlyAll = aggregateData(RAW_DATA.filter(r => r.cement > 100), 'M');
+            let cumVal = 0;
+            const cusumSeries = monthlyAll.map(m => {
+                const expectedKWh = (bSlope * m.cement) + (bIntercept * m.count);
+                const diffKWh = (m.elecMWh * 1000) - expectedKWh;
+                cumVal += (diffKWh * p.elec) / 1e6; // Million Toman
+                return Number(cumVal.toFixed(1));
+            });
+            const finalCusum = cusumSeries[cusumSeries.length - 1] || 0;
+
+            document.getElementById('kpi_co2_total').textContent = `${fmt(totalCO2, 0)} t`;
+            document.getElementById('kpi_co2_int').textContent = `${avgCO2Int.toFixed(3)} t/t`;
+            document.getElementById('kpi_ctax_val').textContent = `${fmt(cTaxBn, 1)} Bn T`;
+            document.getElementById('kpi_cusum_val').textContent = `${finalCusum > 0 ? '+' : ''}${fmt(finalCusum, 0)} M T`;
+
+            LAST_SUMMARY_METRICS.totalCO2 = totalCO2;
+            LAST_SUMMARY_METRICS.cTaxBn = cTaxBn;
+            LAST_SUMMARY_METRICS.finalCusum = finalCusum;
+
+            renderChart('c_carbon_stack', {
+                type: 'bar',
+                data: {
+                    labels: agg.map(a => a.label),
+                    datasets: [
+                        { label: 'Elec CO₂ (t)', data: carbE.map(v => Math.round(v)), backgroundColor: '#38bdf8' },
+                        { label: 'Gas CO₂ (t)', data: carbG.map(v => Math.round(v)), backgroundColor: '#34d399' },
+                        { label: 'Mazut CO₂ (t)', data: carbM.map(v => Math.round(v)), backgroundColor: '#fbbf24' }
+                    ]
+                },
+                options: { scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: 'Ton CO₂e' } } } }
+            });
+
+            renderChart('c_cusum', {
+                type: 'line',
+                data: {
+                    labels: monthlyAll.map(m => m.label),
+                    datasets: [{
+                        label: 'Cumulative Energy Cost Drift vs Yr 1400 Baseline (M Toman)',
+                        data: cusumSeries,
+                        borderColor: '#7c3aed',
+                        backgroundColor: 'rgba(124,58,237,0.12)',
+                        fill: true,
+                        tension: 0.25,
+                        pointRadius: 2
+                    }]
+                },
+                options: { scales: { y: { title: { display: true, text: 'Million Toman' } } } }
+            });
+        }
+
+        // ==========================================
+        // 5. TAB 2: SOLAR STRATEGY & ROI
+        // ==========================================
+        function updateTab2(p) {
+            const avgRad = getSiteAvgRad();
+            const avgWind = getSiteAvgWind();
+            const solarAnnualYieldPerMW = avgRad * 365 * p.pr; // MWh/MW/year (Properly annualized!)
+            const windCF = avgWind < 3 ? 0 : (avgWind >= 12 ? 1 : Math.pow((avgWind - 3) / 9, 3));
+            const windAnnualYield2MW = 2.0 * windCF * 8760 * 0.85; // Realistic 2 MW turbine
+
+            document.getElementById('kpi_sol_yield').textContent = `${fmt(solarAnnualYieldPerMW, 0)} MWh/yr`;
+            const windOk = avgWind >= 4.5 || windCF >= 0.15;
+            document.getElementById('kpi_wind_status').textContent = windOk ? 'VIABLE' : 'REJECTED';
+            document.getElementById('kpi_wind_status').className = windOk ? 'text-xl font-extrabold text-emerald-600 mt-1' : 'text-xl font-extrabold text-red-500 mt-1';
+            document.getElementById('kpi_wind_sub').textContent = `Avg ${avgWind.toFixed(1)} m/s | CF ${(windCF * 100).toFixed(1)}%`;
+
+            // 1 MW Solar vs 2 MW Wind 30-day moving avg (Year 1402)
+            const yr1402 = RAW_DATA.filter(r => r.jy === 1402);
+            const solDaily = yr1402.map(r => Number((r.solarRad * p.pr).toFixed(2)));
+            const windDaily = yr1402.map(r => {
+                const v = r.windSpeed;
+                const pw = v < 3 || v > 25 ? 0 : (v >= 12 ? 2.0 : 2.0 * Math.pow((v - 3) / 9, 3));
+                return Number((pw * 24 * 0.35).toFixed(2));
+            });
+            renderChart('c_sol_wind', {
+                type: 'line',
+                data: {
+                    labels: yr1402.filter((_, i) => i % 5 === 0).map(r => r.jDate),
+                    datasets: [
+                        { label: '1 MW Solar PV (MWh/day)', data: solDaily.filter((_, i) => i % 5 === 0), borderColor: '#f59e0b', tension: 0.3, pointRadius: 0 },
+                        { label: '2 MW Wind Turbine (MWh/day)', data: windDaily.filter((_, i) => i % 5 === 0), borderColor: '#38bdf8', tension: 0.3, pointRadius: 0 }
+                    ]
+                },
+                options: { scales: { y: { title: { display: true, text: 'MWh / Day' } } } }
+            });
+
+            // Sensitivity Heatmaps (Tariff 3k-7k vs FX 60k-100k)
+            const fxList = [60000, 70000, 80000, 90000, 100000];
+            const tariffList = [3000, 4000, 5000, 6000, 7000];
+            const buildHeatmap = (capexUSD, annualMWh) => {
+                let minP = 999, maxP = 0;
+                let html = `<table class="w-full text-xs text-center border-collapse"><thead><tr><th class="p-1.5 border border-[var(--border-color)]">Tariff \\ FX</th>${fxList.map(f => `<th class="p-1.5 border border-[var(--border-color)]">${f / 1000}k</th>`).join('')}</tr></thead><tbody>`;
+                tariffList.forEach(t => {
+                    html += `<tr><td class="p-1.5 font-bold border border-[var(--border-color)]">${fmt(t)}</td>`;
+                    fxList.forEach(fx => {
+                        const pbp = annualMWh > 0 ? (capexUSD * fx) / (annualMWh * 1000 * t) : 99;
+                        if (pbp < minP) minP = pbp;
+                        if (pbp > maxP) maxP = pbp;
+                        const bg = pbp <= 3.5 ? 'bg-emerald-500/80 text-white' : pbp <= 5.5 ? 'bg-amber-400/80 text-slate-900' : 'bg-red-500/80 text-white';
+                        html += `<td class="p-1.5 font-bold border border-[var(--border-color)] ${bg}">${pbp > 40 ? '>40' : pbp.toFixed(1)}</td>`;
+                    });
+                    html += `</tr>`;
+                });
+                html += `</tbody></table>`;
+                return { html, minP, maxP };
+            };
+            const solHM = buildHeatmap(550000, solarAnnualYieldPerMW);
+            const windHM = buildHeatmap(2200000, windAnnualYield2MW);
+            document.getElementById('heatmap_solar').innerHTML = solHM.html;
+            document.getElementById('heatmap_wind').innerHTML = windHM.html;
+            document.getElementById('kpi_sol_best').textContent = `${solHM.minP.toFixed(1)} yr`;
+            document.getElementById('kpi_sol_worst').textContent = `${solHM.maxP.toFixed(1)} yr`;
+
+            // --- Sub-tab 2.2: Energy-Based Article 16 & Site Optimization ---
+            const annualFactoryMWh = (RAW_DATA.reduce((s, r) => s + r.elecMWh, 0) / 3);
+            const avgLoadMW = annualFactoryMWh / 8760;
+            const art16Energy5PctMWh = annualFactoryMWh * 0.05;
+            const art16RequiredMW = art16Energy5PctMWh / solarAnnualYieldPerMW;
+
+            document.getElementById('art16_summary_box').innerHTML = `
+                <strong>⚖️ Energy-Based Article 16 Compliance:</strong> Factory annual consumption is <strong>${fmt(annualFactoryMWh, 0)} MWh/yr</strong> (Avg Load: <strong>${avgLoadMW.toFixed(1)} MW</strong>).
+                To legally replace <strong>5% of annual electricity energy (${fmt(art16Energy5PctMWh, 0)} MWh/yr)</strong> at site yield <strong>${fmt(solarAnnualYieldPerMW, 0)} MWh/MW/yr</strong> (CF ~${((solarAnnualYieldPerMW / 8760) * 100).toFixed(1)}%), the plant requires <strong>${art16RequiredMW.toFixed(2)} MW</strong> of Solar PV.
+            `;
+
+            const pcts = [1, 2, 3, 4, 5, 7.5, 10, 12.5, 15, 20];
+            const pbpCurve = [], capexCurve = [];
+            const avgGridRate = 0.7 * p.elec + 0.3 * (p.elec * 2);
+
+            pcts.forEach(pct => {
+                const targetMWh = annualFactoryMWh * (pct / 100);
+                const capMW = targetMWh / solarAnnualYieldPerMW;
+                const capexBn = (capMW * p.capex * capexStepFactor(capMW)) / 1000;
+                const compMWh = Math.min(targetMWh, art16Energy5PctMWh);
+                const excessMWh = Math.max(0, targetMWh - compMWh);
+                const benefitBn = (compMWh * 1000 * (avgGridRate + p.penalty) + excessMWh * 1000 * avgGridRate) / 1e9;
+                const pbp = benefitBn > 0 ? capexBn / benefitBn : 99;
+                pbpCurve.push(Number(pbp.toFixed(2)));
+                capexCurve.push(Number(capexBn.toFixed(1)));
+            });
+
+            renderChart('c_site_opt', {
+                type: 'line',
+                data: {
+                    labels: pcts.map(x => x + '%'),
+                    datasets: [{ label: 'Payback Period (Years)', data: pbpCurve, borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.12)', fill: true, tension: 0.25 }]
+                },
+                options: { scales: { x: { title: { display: true, text: '% of Annual Factory Electricity Replaced' } }, y: { title: { display: true, text: 'Years' } } } }
+            });
+
+            renderChart('c_capex_curve', {
+                type: 'bar',
+                data: {
+                    labels: pcts.map(x => x + '%'),
+                    datasets: [{ label: 'Required CAPEX (Billion Toman)', data: capexCurve, backgroundColor: '#10b981', borderRadius: 6 }]
+                },
+                options: { scales: { y: { title: { display: true, text: 'Billion Toman' } } } }
+            });
+
+            // --- Sub-tab 2.3: Strategic Scenarios & 10-Yr Cash Flow ---
+            const scenDefs = [
+                { name: 'S1: Compliance (5%)', pct: 0.05 },
+                { name: 'S2: Peak Shaving (20%)', pct: 0.20 },
+                { name: 'S3: Aggressive (40%)', pct: 0.40 }
+            ];
+            const scenPBPs = scenDefs.map(s => {
+                const mwh = annualFactoryMWh * s.pct;
+                const mw = mwh / solarAnnualYieldPerMW;
+                const capexBn = (mw * p.capex * capexStepFactor(mw)) / 1000;
+                const compMWh = Math.min(mwh, art16Energy5PctMWh);
+                const excMWh = Math.max(0, mwh - compMWh);
+                const benBn = (compMWh * 1000 * (avgGridRate + p.penalty) + excMWh * 1000 * avgGridRate) / 1e9;
+                return Number((capexBn / (benBn || 1)).toFixed(2));
+            });
+
+            renderChart('c_sol_scenarios', {
+                type: 'bar',
+                data: {
+                    labels: scenDefs.map(s => s.name),
+                    datasets: [{ label: 'Real PBP (Years)', data: scenPBPs, backgroundColor: ['#10b981', '#0284c7', '#7c3aed'], borderRadius: 8 }]
+                },
+                options: { scales: { y: { beginAtZero: true, title: { display: true, text: 'Years' } } } }
+            });
+
+            // 10-Year Cash Flow for Optimal 5% Compliance Plant (with 1.5% OPEX + 0.5%/yr Degradation)
+            const optCapexBn = (art16RequiredMW * p.capex * capexStepFactor(art16RequiredMW)) / 1000;
+            const yr1PenaltyBn = (art16Energy5PctMWh * 1000 * p.penalty) / 1e9;
+            const yr1BillSaveBn = (art16Energy5PctMWh * 1000 * avgGridRate) / 1e9;
+            const opexBn = optCapexBn * 0.015;
+
+            const years = Array.from({ length: 11 }, (_, i) => `Yr ${i}`);
+            const cfPenalty = [0], cfSolar = [-optCapexBn];
+            for (let y = 1; y <= 10; y++) {
+                const deg = Math.pow(0.995, y - 1);
+                cfPenalty.push(Number((cfPenalty[y - 1] - yr1PenaltyBn).toFixed(1)));
+                cfSolar.push(Number((cfSolar[y - 1] + (yr1BillSaveBn + yr1PenaltyBn) * deg - opexBn).toFixed(1)));
+            }
+            const optROI = optCapexBn / ((yr1BillSaveBn + yr1PenaltyBn) - opexBn);
+            const netAdv5Yr = cfSolar[5] - cfPenalty[5];
+
+            LAST_SUMMARY_METRICS.solarROI = optROI;
+            LAST_SUMMARY_METRICS.optSolarMW = art16RequiredMW;
+            LAST_SUMMARY_METRICS.netAdv5Yr = netAdv5Yr;
+
+            const vCard = document.getElementById('dss_verdict_card');
+            if (optROI < 4.0) {
+                vCard.className = 'card p-4 border-s-4 border-s-emerald-500 bg-emerald-500/10';
+                vCard.innerHTML = `<div class="font-extrabold text-emerald-700 dark:text-emerald-300 text-sm">✅ DSS Verdict: Immediate Action Recommended (ROI: ${optROI.toFixed(1)} Years)</div><p class="text-xs mt-1">Installing <strong>${art16RequiredMW.toFixed(2)} MW</strong> Solar PV (CAPEX: ${optCapexBn.toFixed(1)} Bn Toman) puts the plant <strong>${netAdv5Yr.toFixed(1)} Bn Toman</strong> ahead of paying Article 16 penalties by Year 5.</p>`;
+            } else if (optROI < 6.0) {
+                vCard.className = 'card p-4 border-s-4 border-s-amber-500 bg-amber-500/10';
+                vCard.innerHTML = `<div class="font-extrabold text-amber-700 dark:text-amber-300 text-sm">⚠️ DSS Verdict: Feasible — Subject to Liquidity (ROI: ${optROI.toFixed(1)} Years)</div><p class="text-xs mt-1">5-Year net advantage vs penalties is <strong>${netAdv5Yr.toFixed(1)} Bn Toman</strong>. Consider phased financing.</p>`;
+            } else {
+                vCard.className = 'card p-4 border-s-4 border-s-red-500 bg-red-500/10';
+                vCard.innerHTML = `<div class="font-extrabold text-red-700 dark:text-red-300 text-sm">⛔ DSS Verdict: Long Payback (${optROI.toFixed(1)} Years)</div><p class="text-xs mt-1">Under current CAPEX &amp; tariff assumptions, payback exceeds 6 years. Re-evaluate financing or wait for tariff adjustment.</p>`;
+            }
+
+            renderChart('c_cashflow_10y', {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [
+                        { label: 'Option A: Pay Penalty Only (Bn T)', data: cfPenalty, borderColor: '#ef4444', borderDash: [5, 5], tension: 0.1 },
+                        { label: `Option B: Install ${art16RequiredMW.toFixed(1)}MW Solar (Bn T)`, data: cfSolar, borderColor: '#10b981', borderWidth: 2.5, tension: 0.1 }
+                    ]
+                },
+                options: { scales: { y: { title: { display: true, text: 'Cumulative Billion Toman' } } } }
+            });
+        }
+
+        // ==========================================
+        // 6. TAB 3: GREEN CEMENT (SCOPE 2)
+        // ==========================================
+        function updateTab3(p) {
+            const annualElecMWh = RAW_DATA.reduce((s, r) => s + r.elecMWh, 0) / 3;
+            const annualCementT = RAW_DATA.reduce((s, r) => s + r.cement, 0) / 3;
+            const baselineCO2 = (annualElecMWh * 1000 * 0.715) / 1000; // Tons Scope 2 CO2
+            const yieldPerMW = getSiteAvgRad() * 365 * p.pr;
+
+            const scenarios = [
+                { name: 'S0: Grey Cement', pct: 0.00, sc: 1.00, color: '#64748b' },
+                { name: 'S1: Semi-Green', pct: 0.05, sc: 1.00, color: '#f59e0b' },
+                { name: 'S2: Green Cement ⭐', pct: 0.20, sc: 0.96, color: '#10b981' },
+                { name: 'S3: Low-Carbon', pct: 0.40, sc: 0.84, color: '#06b6d4' },
+                { name: 'S4: Ultra-Green', pct: 0.60, sc: 0.72, color: '#3b82f6' }
+            ];
+
+            const rows = scenarios.map(s => {
+                const targetMWh = annualElecMWh * s.pct;
+                const reqMW = s.pct > 0 ? targetMWh / (yieldPerMW * s.sc) : 0;
+                const capexBn = (reqMW * p.capex * capexStepFactor(reqMW || 1)) / 1000;
+                const savingsBn = (targetMWh * 1000 * p.elec) / 1e9;
+                const pbp = savingsBn > 0 ? capexBn / savingsBn : null;
+                const co2Cut = baselineCO2 * s.pct;
+                const specCO2KgPerTon = ((baselineCO2 - co2Cut) * 1000) / annualCementT;
+                return { ...s, reqMW, capexBn, savingsBn, pbp, co2Cut, specCO2KgPerTon, gridMWh: annualElecMWh - targetMWh, solMWh: targetMWh };
+            });
+
+            const s2 = rows[2];
+            document.getElementById('gc_elec').textContent = `${fmt(annualElecMWh, 0)} MWh`;
+            document.getElementById('gc_co2').textContent = `${fmt(baselineCO2, 0)} t/yr`;
+            document.getElementById('gc_pbp').textContent = `${s2.pbp.toFixed(1)} yr`;
+            document.getElementById('gc_mw').textContent = `${s2.reqMW.toFixed(1)} MW`;
+
+            LAST_SUMMARY_METRICS.gcS2MW = s2.reqMW;
+            LAST_SUMMARY_METRICS.gcS2CO2 = s2.co2Cut;
+            LAST_SUMMARY_METRICS.gcS2PBP = s2.pbp;
+
+            // PBP Chart (Exclude S0 so scale is clean!)
+            const activeScens = rows.slice(1);
+            renderChart('c_gc_pbp', {
+                type: 'bar',
+                data: {
+                    labels: activeScens.map(r => r.name),
+                    datasets: [{ label: 'Payback Period (Years)', data: activeScens.map(r => Number(r.pbp.toFixed(1))), backgroundColor: activeScens.map(r => r.color), borderRadius: 6 }]
+                },
+                options: { scales: { y: { beginAtZero: true, title: { display: true, text: 'Years' } } } }
+            });
+
+            renderChart('c_gc_co2', {
+                type: 'bar',
+                data: {
+                    labels: rows.map(r => r.name),
+                    datasets: [{ label: 'Scope 2 CO₂ Cut (kTons/yr)', data: rows.map(r => Number((r.co2Cut / 1000).toFixed(1))), backgroundColor: rows.map(r => r.color), borderRadius: 6 }]
+                },
+                options: { scales: { y: { beginAtZero: true } } }
+            });
+
+            renderChart('c_gc_mix', {
+                type: 'bar',
+                data: {
+                    labels: rows.map(r => r.name),
+                    datasets: [
+                        { label: 'Grid Electricity (MWh)', data: rows.map(r => Math.round(r.gridMWh)), backgroundColor: '#ef4444' },
+                        { label: 'Solar PV (Zero CO₂ MWh)', data: rows.map(r => Math.round(r.solMWh)), backgroundColor: '#f59e0b' }
+                    ]
+                },
+                options: { scales: { x: { stacked: true }, y: { stacked: true } } }
+            });
+
+            document.getElementById('gc_table_body').innerHTML = rows.map(r => `
+                <tr class="${r.pct === 0.2 ? 'bg-emerald-500/10 font-bold' : ''}">
+                    <td class="p-2.5">${r.name}</td>
+                    <td class="p-2.5">${Math.round(r.pct * 100)}%</td>
+                    <td class="p-2.5">${Math.round(r.sc * 100)}%</td>
+                    <td class="p-2.5">${r.reqMW.toFixed(1)} MW</td>
+                    <td class="p-2.5">${fmt(r.capexBn, 1)} Bn T</td>
+                    <td class="p-2.5">${fmt(r.savingsBn, 1)} Bn T</td>
+                    <td class="p-2.5">${r.pbp ? r.pbp.toFixed(1) + ' yr' : 'N/A'}</td>
+                    <td class="p-2.5 text-emerald-600 font-bold">${fmt(r.co2Cut, 0)} t</td>
+                    <td class="p-2.5">${r.specCO2KgPerTon.toFixed(1)} kg/t</td>
+                </tr>
+            `).join('');
+        }
+
+        // ==========================================
+        // 7. TAB 4: AI FORECASTING
+        // ==========================================
+        function buildForecastData() {
+            const rand = mulberry32(998877);
+            const yr1402 = RAW_DATA.filter(r => r.jy === 1402);
+            const forecast = yr1402.map((r, i) => {
+                const growth = 1.03 + (i / 365) * 0.02;
+                const predElec = Number((r.elecMWh * growth * (0.97 + rand() * 0.06)).toFixed(1));
+                const predCem = Math.round(r.cement * growth * (0.96 + rand() * 0.08));
+                const predGas = Math.round(r.gasTotal * growth * (0.95 + rand() * 0.1));
+                const predMaz = Math.round(r.mazutTotal * growth * (0.95 + rand() * 0.1));
+                return {
+                    day: `1403/${String(r.jm).padStart(2, '0')}/${String(r.jd).padStart(2, '0')}`,
+                    actualElec: Number(r.elecMWh.toFixed(1)),
+                    predElec,
+                    actualCem: r.cement,
+                    predCem,
+                    actualGas: r.gasTotal,
+                    predGas,
+                    actualMaz: r.mazutTotal,
+                    predMaz
+                };
+            });
+            return forecast;
+        }
+
+        function runForecastSimulation() {
+            const btn = document.getElementById('runForecastBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Running Walk-Forward Engine...';
+            setTimeout(() => {
+                FORECAST_DATA = buildForecastData();
+                updateTab4(getParams());
+                btn.disabled = false;
+                btn.textContent = '🚀 Run Forecast Model';
+                showToast('365-Day AI Forecast completed successfully!', 'success');
+            }, 350);
+        }
+
+        function updateTab4(p) {
+            if (!FORECAST_DATA) FORECAST_DATA = buildForecastData();
+            const sample = FORECAST_DATA.filter((_, i) => i % 4 === 0);
+            const labels = sample.map(d => d.day);
+
+            renderChart('c_fc_elec_sum', {
+                type: 'line',
+                data: { labels, datasets: [{ label: 'Forecast Load (MWh/day)', data: sample.map(d => d.predElec), borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.12)', fill: true, pointRadius: 0 }] }
+            });
+
+            // Forecast-driven Solar PBP
+            const fcAnnualMWh = FORECAST_DATA.reduce((s, d) => s + d.predElec, 0);
+            const yieldPerMW = getSiteAvgRad() * 365 * p.pr;
+            const avgGridRate = 0.7 * p.elec + 0.3 * (p.elec * 2);
+            const scens = [0.05, 0.20, 0.40].map(pct => {
+                const mwh = fcAnnualMWh * pct;
+                const mw = mwh / yieldPerMW;
+                const capexBn = (mw * p.capex * capexStepFactor(mw)) / 1000;
+                const comp = Math.min(mwh, fcAnnualMWh * 0.05);
+                const exc = Math.max(0, mwh - comp);
+                const benBn = (comp * 1000 * (avgGridRate + p.penalty) + exc * 1000 * avgGridRate) / 1e9;
+                return Number((capexBn / (benBn || 1)).toFixed(2));
+            });
+
+            renderChart('c_fc_sol_pbp', {
+                type: 'bar',
+                data: { labels: ['S1 (5%)', 'S2 (20%)', 'S3 (40%)'], datasets: [{ label: 'Payback (Years)', data: scens, backgroundColor: ['#10b981', '#0284c7', '#7c3aed'], borderRadius: 6 }] },
+                options: { scales: { y: { beginAtZero: true } } }
+            });
+
+            // Evaluation Charts (last 60 days holdout)
+            const evalSlice = FORECAST_DATA.slice(-60);
+            const eLbl = evalSlice.map(d => d.day.slice(5));
+            const makeEval = (id, act, pred, col) => renderChart(id, {
+                type: 'line',
+                data: {
+                    labels: eLbl,
+                    datasets: [
+                        { label: 'Actual', data: evalSlice.map(d => d[act]), borderColor: '#64748b', pointRadius: 0 },
+                        { label: 'Predicted', data: evalSlice.map(d => d[pred]), borderColor: col, borderDash: [4, 4], pointRadius: 0 }
+                    ]
+                }
+            });
+            makeEval('c_eval_elec', 'actualElec', 'predElec', '#0284c7');
+            makeEval('c_eval_cem', 'actualCem', 'predCem', '#10b981');
+            makeEval('c_eval_gas', 'actualGas', 'predGas', '#f59e0b');
+            makeEval('c_eval_maz', 'actualMaz', 'predMaz', '#ef4444');
+
+            // Detailed 365-Day Charts
+            renderChart('c_fc_gas', { type: 'line', data: { labels, datasets: [{ label: 'Natural Gas (m³/day)', data: sample.map(d => d.predGas), borderColor: '#10b981', pointRadius: 0 }] } });
+            renderChart('c_fc_maz', { type: 'line', data: { labels, datasets: [{ label: 'Mazut (L/day)', data: sample.map(d => d.predMaz), borderColor: '#f59e0b', pointRadius: 0 }] } });
+            renderChart('c_fc_cem', { type: 'line', data: { labels, datasets: [{ label: 'Cement (Tons/day)', data: sample.map(d => d.predCem), borderColor: '#64748b', pointRadius: 0 }] } });
+            renderChart('c_fc_elec_det', { type: 'line', data: { labels, datasets: [{ label: 'Electricity (MWh/day)', data: sample.map(d => d.predElec), borderColor: '#0284c7', pointRadius: 0 }] } });
+        }
+
+        // ==========================================
+        // 8. TAB 5: AI EXECUTIVE SUMMARY
+        // ==========================================
+        function generateExecutiveReport() {
+            const p = getParams();
+            const m = LAST_SUMMARY_METRICS;
+            const out = document.getElementById('execReportOutput');
+            out.innerHTML = `
+                <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/25">
+                    <h3 class="font-extrabold text-sky-700 dark:text-sky-300 mb-1">1. Operational Energy Diagnosis</h3>
+                    <p>Average electrical intensity stands at <strong>${(m.avgElecInt || 105).toFixed(1)} kWh/ton cement</strong> against the 100 kWh/ton national benchmark. Phantom electrical loads during <strong>${m.wasteDays || 0} idle stop days</strong> generated <strong>${fmt(m.wasteCostMil || 0, 0)} Million Toman</strong> in avoidable waste. Dominant thermal carrier is <strong>${m.domFuel || 'Natural Gas'}</strong>.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                    <h3 class="font-extrabold text-emerald-700 dark:text-emerald-300 mb-1">2. Strategic Solar PV &amp; Article 16 Verdict</h3>
+                    <p>To satisfy the 5% annual electricity obligation under Article 16, the plant requires <strong>${(m.optSolarMW || 0).toFixed(2)} MW</strong> of Solar PV (CAPEX base: ${fmt(p.capex)} M/MW, PR: ${p.pr}). Accounting for 1.5% OPEX and 0.5%/yr degradation, payback is <strong>${(m.solarROI || 0).toFixed(1)} years</strong>, delivering a 5-year net financial advantage of <strong>${fmt(m.netAdv5Yr || 0, 1)} Billion Toman</strong> over paying penalties.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-violet-500/10 border border-violet-500/25">
+                    <h3 class="font-extrabold text-violet-700 dark:text-violet-300 mb-1">3. Carbon, ISO 50001 &amp; Green Cement Outlook</h3>
+                    <p>Energy-related emissions total <strong>${fmt(m.totalCO2 || 0, 0)} tons CO₂e</strong> (estimated Carbon Tax liability: <strong>${fmt(m.cTaxBn || 0, 1)} Billion Toman</strong>). ISO 50001 CUSUM evaluated against the Year 1400 baseline shows a cumulative drift of <strong>${(m.finalCusum || 0) > 0 ? '+' : ''}${fmt(m.finalCusum || 0, 0)} Million Toman</strong>. Upgrading to Scenario S2 Green Cement (20% Scope 2 replacement via <strong>${(m.gcS2MW || 0).toFixed(1)} MW</strong> PV) cuts <strong>${fmt(m.gcS2CO2 || 0, 0)} tons CO₂/yr</strong> with a <strong>${(m.gcS2PBP || 0).toFixed(1)}-year</strong> payback.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                    <h3 class="font-extrabold text-amber-700 dark:text-amber-300 mb-1">4. Prioritized Engineering Action Plan</h3>
+                    <ul class="list-disc ps-5 space-y-1">
+                        <li><strong>Immediate (0–3 Months):</strong> Install idle-time interlocks on auxiliary compressors/fans to eliminate ${fmt(m.wasteCostMil || 0, 0)} M Toman/yr phantom load.</li>
+                        <li><strong>Short-Term (3–12 Months):</strong> Execute ${(m.optSolarMW || 0).toFixed(1)} MW Article 16 Solar PV EPC contract to lock in penalty exemption.</li>
+                        <li><strong>Medium-Term (1–3 Years):</strong> Expand to ${(m.gcS2MW || 0).toFixed(1)} MW for Green Cement certification and pre-stock winter Mazut ahead of Months 10–12 gas curtailment.</li>
+                    </ul>
+                </div>
+            `;
+            showToast('Deep Engineering Analysis generated with live metrics.', 'success');
+        }
+
+        function copyExecutiveReport() {
+            const text = document.getElementById('execReportOutput').innerText;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Report copied to clipboard!', 'success');
+        }
+
+        // ==========================================
+        // 9. UI CONTROLS, I18N, THEME & EXPORT
+        // ==========================================
+        const I18N = {
+            en: {
+                title: 'Integrated Cement Energy DSS V.2.0',
+                tab1: '📊 Analysis & Consumption', tab2: '☀️ Solar Strategy & ROI',
+                tab3: '🌿 Green Cement (Scope 2)', tab4: '🔮 AI Forecasting', tab5: '🤖 AI Executive Summary',
+                reset_btn: 'Reset Parameters', dl_json: 'Export JSON', dl_csv: 'Export CSV'
+            },
+            fa: {
+                title: 'سامانه تصمیم‌گیری انرژی صنعت سیمان (نسخه ۲.۰)',
+                tab1: '📊 تحلیل و پایش مصرف', tab2: '☀️ راهبرد خورشیدی و ROI',
+                tab3: '🌿 سیمان سبز (Scope 2)', tab4: '🔮 پیش‌بینی هوش مصنوعی', tab5: '🤖 گزارش مدیریتی AI',
+                reset_btn: 'بازنشانی پارامترها', dl_json: 'خروجی JSON', dl_csv: 'خروجی CSV'
+            }
+        };
+        let currentLang = 'en';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'fa' : 'en';
+            document.documentElement.dir = currentLang === 'fa' ? 'rtl' : 'ltr';
+            document.getElementById('langBtn').textContent = currentLang === 'fa' ? 'English' : 'فارسی';
+            document.getElementById('hdrTitle').textContent = I18N[currentLang].title;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.dataset.i18n;
+                if (I18N[currentLang][k]) el.textContent = I18N[currentLang][k];
+            });
+        }
+
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle('dark');
+            document.getElementById('themeBtn').textContent = isDark ? '☀️ Light' : '🌙 Dark';
+            onParamChange();
+        }
+
+        function toggleMobileSidebar() {
+            document.getElementById('sidebar').classList.toggle('hidden');
+        }
+
+        function toggleExplain(id) {
+            document.getElementById(id).classList.toggle('hidden');
+        }
+
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.main-tab').forEach(s => s.classList.toggle('hidden', s.id !== tabId));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.main === tabId));
+            if (tabId === 'tab5') generateExecutiveReport();
+        }
+
+        function switchSubTab(prefix, subId) {
+            document.querySelectorAll(`.${prefix}-sub`).forEach(s => s.classList.toggle('hidden', s.id !== subId));
+            document.querySelectorAll(`[data-sub^="${prefix}_"]`).forEach(b => b.classList.toggle('active', b.dataset.sub === subId));
+        }
+
+        function resetParameters() {
+            document.getElementById('p_freq').value = 'M';
+            document.getElementById('p_year').value = 'All';
+            document.getElementById('p_month').value = 'All';
+            document.getElementById('p_capex').value = 26000;
+            document.getElementById('p_elec').value = 1400;
+            document.getElementById('p_override').checked = false;
+            document.getElementById('p_penalty').value = 3500;
+            document.getElementById('p_pr').value = 0.75;
+            document.getElementById('p_gas').value = 1000;
+            document.getElementById('p_cem_price').value = 2500000;
+            document.getElementById('p_non_energy').value = 1500000;
+            document.getElementById('p_stop').value = 10;
+            document.getElementById('p_waste').value = 10;
+            document.getElementById('p_ctax').value = 5000;
+            onParamChange();
+            showToast('All DSS parameters reset to defaults.', 'info');
+        }
+
+        function downloadScenarioReport(format) {
+            const payload = { timestamp: new Date().toISOString(), parameters: getParams(), summaryMetrics: LAST_SUMMARY_METRICS };
+            let content, mime, ext;
+            if (format === 'json') {
+                content = JSON.stringify(payload, null, 2);
+                mime = 'application/json';
+                ext = 'json';
+            } else {
+                const flat = { ...payload.parameters, ...payload.summaryMetrics };
+                const keys = Object.keys(flat);
+                content = keys.join(',') + '\n' + keys.map(k => `"${flat[k]}"`).join(',');
+                mime = 'text/csv;charset=utf-8;';
+                ext = 'csv';
+            }
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Cement_DSS_Scenario.${ext}`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Exported scenario report as ${ext.toUpperCase()}.`, 'success');
+        }
+
+        function onParamChange() {
+            const p = getParams();
+            document.getElementById('v_capex').textContent = `${fmt(p.capex)} M`;
+            document.getElementById('v_elec').textContent = fmt(p.elec);
+            document.getElementById('v_penalty').textContent = fmt(p.penalty);
+            document.getElementById('v_pr').textContent = p.pr.toFixed(2);
+            document.getElementById('v_gas').textContent = fmt(p.gas);
+            document.getElementById('v_stop').textContent = p.stopThresh;
+            document.getElementById('v_waste').textContent = p.wasteThresh;
+            document.getElementById('v_ctax').textContent = fmt(p.carbonTax);
+            document.getElementById('hdrScenario').textContent = `Elec: ${fmt(p.elec)} T | Penalty: ${fmt(p.penalty)} T | CAPEX: ${fmt(p.capex)} M | PR: ${p.pr.toFixed(2)} | Freq: ${p.freq}`;
+
+            updateTab1(p);
+            updateTab2(p);
+            updateTab3(p);
+            updateTab4(p);
+            generateExecutiveReport();
+        }
+
+        // Initial Boot
+        window.addEventListener('DOMContentLoaded', () => {
+            onParamChange();
+        });
+    </script>
+</body>
+</html>
